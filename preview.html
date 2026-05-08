@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>별문장 (Star-Sentence) - Preview</title>
+    <!-- CDN 라이브러리 로드 -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0B1026;
+            --color-primary: #F2C94C;
+            --color-text: #E0E0E0;
+            --color-text-muted: #A0A0A0;
+            --color-glass: rgba(255, 255, 255, 0.05);
+            --color-glass-border: rgba(255, 255, 255, 0.1);
+            --font-serif: 'Nanum Myeongjo', serif;
+        }
+        body, html {
+            margin: 0; padding: 0;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            font-family: var(--font-serif);
+            overflow: hidden;
+            height: 100%;
+        }
+        #root { height: 100%; }
+        /* 여기에 App.jsx에 작성했던 스타일들을 인라인으로 포함시킵니다 (생략된 스타일 포함) */
+        .app-container {
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; z-index: 1;
+        }
+        .canvas-bg {
+            position: fixed; top: 0; left: 0; z-index: -1;
+        }
+        .screen {
+            max-width: 500px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; gap: 2rem;
+            padding: 2rem;
+        }
+        h1 { color: var(--color-primary); font-size: 3rem; margin: 0; }
+        .start-btn {
+            background: var(--color-primary); color: var(--color-bg);
+            padding: 1rem 3rem; border-radius: 50px; font-weight: bold;
+            border: none; cursor: pointer; font-size: 1.2rem;
+        }
+        /* ... 기타 스타일들 ... */
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <canvas id="starCanvas" class="canvas-bg"></canvas>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // StarField Logic
+        function initStarField() {
+            const canvas = document.getElementById('starCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const stars = [];
+            for(let i=0; i<150; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.2
+                });
+            }
+            function animate() {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = '#0B1026';
+                ctx.fillRect(0,0, canvas.width, canvas.height);
+                stars.forEach(s => {
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+                    ctx.fillStyle = `rgba(242, 201, 76, ${s.opacity})`;
+                    ctx.fill();
+                    s.y -= s.speed;
+                    if(s.y < 0) s.y = canvas.height;
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function App() {
+            const [step, setStep] = useState('splash');
+            const [mood, setMood] = useState('');
+            
+            useEffect(() => {
+                initStarField();
+            }, []);
+
+            return (
+                <div className="app-container">
+                    <AnimatePresence>
+                        {step === 'splash' && (
+                            <motion.div 
+                                initial={{ opacity: 0 }} 
+                                animate={{ opacity: 1 }} 
+                                className="screen"
+                            >
+                                <h1>별문장</h1>
+                                <p>당신은 오늘 어떤 별인가요?</p>
+                                <button className="start-btn" onClick={() => setStep('mood')}>시작하기</button>
+                            </motion.div>
+                        )}
+                        {step === 'mood' && (
+                            <motion.div initial={{ x: 100 }} animate={{ x: 0 }} className="screen">
+                                <h2>마음을 적어주세요</h2>
+                                <input 
+                                    style={{ padding: '1rem', borderRadius: '10px', width: '100%' }}
+                                    placeholder="기분을 한 마디로..."
+                                    value={mood}
+                                    onChange={e => setMood(e.target.value)}
+                                />
+                                <button className="start-btn" onClick={() => alert('실제 프로젝트 파일(App.jsx)에서 더 많은 기능을 확인하실 수 있습니다!')}>확인</button>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
